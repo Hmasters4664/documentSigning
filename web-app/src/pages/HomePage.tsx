@@ -1,5 +1,6 @@
 import React from 'react';
-import { FileSignature, CheckCircle, Shield, Pen, Tag, PlusCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { FileSignature, CheckCircle, Shield, Pen, Tag, PlusCircle, Users } from 'lucide-react';
 import { FileUpload } from '../components/FileUpload';
 import { Button } from '../components/Button';
 
@@ -30,6 +31,11 @@ export const HomePage: React.FC<HomePageProps> = ({
       title: 'Digital Sealing',
       description: 'Protect documents with cryptographic certificates',
     },
+    {
+      icon: <Users className="w-6 h-6" />,
+      title: 'Send for Signing',
+      description: 'Create workflows and send documents to others for signature',
+    },
   ];
 
   return (
@@ -37,11 +43,27 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Header */}
       <header className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center">
-              <FileSignature className="w-6 h-6 text-white" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center">
+                <FileSignature className="w-6 h-6 text-white" />
+              </div>
+              <h1 className="text-2xl font-bold text-gray-900">Document Signing</h1>
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Document Signing</h1>
+            <div className="flex items-center gap-4">
+              <Link
+                to="/login"
+                className="text-gray-600 hover:text-gray-900 font-medium"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+              >
+                Get Started
+              </Link>
+            </div>
           </div>
         </div>
       </header>
@@ -60,7 +82,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         {/* Features */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           {features.map((feature, index) => (
             <div
               key={index}

@@ -1,9 +1,10 @@
 # PDF Document Signing API
 
-A Python FastAPI application that applies digital signatures to PDF documents.
+A Python FastAPI application that applies digital signatures to PDF documents with support for user accounts and document signing workflows.
 
 ## Features
 
+### Document Signing
 - Apply digital signatures to PDF documents via REST API
 - Support for text-based signatures (using signer's name in stylized font)
 - Support for image-based signatures (upload your own signature image)
@@ -11,6 +12,14 @@ A Python FastAPI application that applies digital signatures to PDF documents.
 - Automatic timestamp on signatures
 - **Cryptographic sealing with self-signed certificates** to prevent tampering
 - Download signed PDF or save to server
+
+### User Accounts & Workflows (NEW!)
+- **User Registration & Authentication** - Create accounts and login with JWT tokens
+- **Document Management** - Upload, save, and manage documents
+- **Signing Workflows** - Create workflows to send documents for signature
+- **Email Notifications** - Recipients receive email with signing link
+- **Signature Tracking** - Track when documents are viewed and signed
+- **Completion Alerts** - Get notified when all signatures are collected
 
 ## Installation
 
@@ -160,11 +169,91 @@ documentSigning/
 │   ├── main.py                # FastAPI application
 │   ├── models.py              # Pydantic models
 │   ├── signature_service.py   # Signature logic
-│   └── certificate_service.py # Certificate generation
+│   ├── certificate_service.py # Certificate generation
+│   ├── tagging_service.py     # Document tagging
+│   ├── database.py            # Database configuration
+│   ├── db_models.py           # SQLAlchemy database models
+│   ├── auth_service.py        # Authentication service
+│   ├── workflow_service.py    # Workflow management
+│   └── email_service.py       # Email notifications
 ├── certificates/              # Auto-generated certificates
+├── documents/                 # Uploaded documents
 ├── signed_documents/          # Output directory for saved PDFs
+├── web-app/                   # React frontend
+├── mobile-app/                # React Native mobile app
 ├── requirements.txt
 └── README.md
+```
+
+## New API Endpoints
+
+### Authentication
+
+- `POST /auth/register` - Register a new user account
+- `POST /auth/login` - Login and get access token
+- `POST /auth/refresh` - Refresh access token
+- `GET /auth/me` - Get current user info
+- `PUT /auth/me` - Update user info
+- `POST /auth/change-password` - Change password
+
+### Document Management
+
+- `POST /documents` - Upload a new document
+- `GET /documents` - List all documents
+- `GET /documents/{id}` - Get document details
+- `GET /documents/{id}/download` - Download document
+- `PUT /documents/{id}/tags` - Update document tags
+- `DELETE /documents/{id}` - Delete document
+
+### Workflow Management
+
+- `POST /workflows` - Create a new signing workflow
+- `GET /workflows` - List all workflows
+- `GET /workflows/{id}` - Get workflow details
+- `PUT /workflows/{id}` - Update workflow
+- `POST /workflows/{id}/send` - Send workflow for signing
+- `POST /workflows/{id}/cancel` - Cancel workflow
+- `DELETE /workflows/{id}` - Delete workflow
+- `GET /workflows/{id}/download` - Download signed document
+- `POST /workflows/{id}/recipients` - Add recipient
+- `DELETE /workflows/{id}/recipients/{recipient_id}` - Remove recipient
+
+### Public Signing (for recipients)
+
+- `GET /signing/{token}` - Get signing context
+- `GET /signing/{token}/document` - Get document for signing
+- `POST /signing/{token}/complete` - Complete signing
+
+## Workflow Process
+
+1. **User uploads a document** or selects from saved documents
+2. **User creates a workflow** with document, recipients, and message
+3. **User sends the workflow** - emails are sent to all recipients
+4. **Recipients click the link** in the email to view the document
+5. **Recipients sign the document** using the web interface
+6. **Sender receives notification** when document is signed
+7. **Document is marked complete** when all recipients have signed
+
+## Environment Variables
+
+```bash
+# Database
+DATABASE_URL=sqlite:///./document_signing.db
+
+# Authentication
+SECRET_KEY=your-secret-key-change-in-production
+
+# Email (optional - logs emails in dev mode if not set)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASSWORD=your-app-password
+SMTP_FROM_EMAIL=noreply@yourdomain.com
+SMTP_FROM_NAME=Document Signing Service
+SMTP_USE_TLS=true
+
+# Base URL for email links
+BASE_URL=http://localhost:5173
 ```
 
 ## Digital Signature Verification

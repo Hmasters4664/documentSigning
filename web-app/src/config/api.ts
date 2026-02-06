@@ -17,6 +17,20 @@ export const API_ENDPOINTS = {
   detectTags: `${API_BASE_URL}/detect-tags`,
   fillTaggedDocument: `${API_BASE_URL}/fill-tagged-document`,
   fillAndSealTaggedDocument: `${API_BASE_URL}/fill-and-seal-tagged-document`,
+  // Authentication endpoints
+  register: `${API_BASE_URL}/auth/register`,
+  login: `${API_BASE_URL}/auth/login`,
+  refreshToken: `${API_BASE_URL}/auth/refresh`,
+  me: `${API_BASE_URL}/auth/me`,
+  changePassword: `${API_BASE_URL}/auth/change-password`,
+  // Document management endpoints
+  documents: `${API_BASE_URL}/documents`,
+  // Workflow endpoints
+  workflows: `${API_BASE_URL}/workflows`,
+  // Pending signatures for logged-in user
+  pendingSignatures: `${API_BASE_URL}/me/pending-signatures`,
+  // Signing endpoints (for recipients)
+  signing: `${API_BASE_URL}/signing`,
 };
 
 export { API_BASE_URL };

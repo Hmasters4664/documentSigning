@@ -1,15 +1,44 @@
 import { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
 import { SigningPage } from './pages/SigningPage';
 import { TaggedSigningPage } from './pages/TaggedSigningPage';
 import { TagCreatorPage } from './pages/TagCreatorPage';
+import {
+  LoginPage,
+  RegisterPage,
+  DashboardPage,
+  CreateWorkflowPage,
+  WorkflowDetailPage,
+  SignDocumentPage,
+  UploadDocumentPage,
+} from './pages';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { documentSigningService } from './services/documentSigningService';
 import { Loader2, AlertCircle } from 'lucide-react';
 
-type AppState = 'loading' | 'error' | 'home' | 'signing' | 'tagged-signing' | 'tag-creator';
+// Protected Route Component
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
 
-function App() {
-  const [appState, setAppState] = useState<AppState>('loading');
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+// Legacy Document Signing Flow (for local signing without workflow)
+function LegacySigningFlow() {
+  const [appState, setAppState] = useState<'loading' | 'error' | 'home' | 'signing' | 'tagged-signing' | 'tag-creator'>('loading');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   useEffect(() => {
@@ -43,7 +72,6 @@ function App() {
     setAppState('home');
   };
 
-  // Loading State
   if (appState === 'loading') {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -55,7 +83,6 @@ function App() {
     );
   }
 
-  // Error State
   if (appState === 'error') {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
@@ -81,28 +108,79 @@ function App() {
     );
   }
 
-  // Signing Page
   if (appState === 'signing' && selectedFile) {
     return <SigningPage file={selectedFile} onBack={handleBack} />;
   }
 
-  // Tagged Signing Page
   if (appState === 'tagged-signing' && selectedFile) {
     return <TaggedSigningPage file={selectedFile} onBack={handleBack} />;
   }
 
-  // Tag Creator Page
   if (appState === 'tag-creator' && selectedFile) {
     return <TagCreatorPage file={selectedFile} onBack={handleBack} />;
   }
 
-  // Home Page
   return (
     <HomePage
       onFileSelect={handleFileSelect}
       selectedFile={selectedFile}
       onContinue={handleContinue}
     />
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AuthProvider>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<LegacySigningFlow />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          {/* Public Signing Route (for recipients) */}
+          <Route path="/sign/:token" element={<SignDocumentPage />} />
+
+          {/* Protected Routes */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/workflows/new"
+            element={
+              <ProtectedRoute>
+                <CreateWorkflowPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/workflows/:id"
+            element={
+              <ProtectedRoute>
+                <WorkflowDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/documents/upload"
+            element={
+              <ProtectedRoute>
+                <UploadDocumentPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Catch all - redirect to home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </Router>
   );
 }
 

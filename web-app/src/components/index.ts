@@ -7,3 +7,4 @@ export { TextFieldEditor } from './TextFieldEditor';
 export { SignaturePreview } from './SignaturePreview';
 export { DraggableTextField, TextFieldOverlay } from './DraggableTextField';
 export { TaggedDocumentViewer } from './TaggedDocumentViewer';
+export { DocumentTagger } from './DocumentTagger';
